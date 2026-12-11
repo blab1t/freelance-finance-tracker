@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Finance Tracker: income, expenses &amp; tax set-aside</title>
+<meta name="description" content="A spreadsheet for freelancers: income, expenses, overdue invoices and tax set-aside. Excel and Google Sheets. Pay with USDC or USDT.">
+<style>
+  :root { --teal:#0f766e; --ink:#111827; --muted:#6b7280; --soft:#e6f4f1; --line:#e5e7eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; color:var(--ink); background:#fafafa; }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  img.cover { width:100%; border-radius:14px; display:block; }
+  h1 { font-size:2rem; line-height:1.2; margin:28px 0 8px; }
+  .lead { color:var(--muted); font-size:1.1rem; margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:28px; align-items:start; }
+  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+  ul.features { padding-left:1.1em; } ul.features li { margin:6px 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .price { font-size:2.2rem; font-weight:700; } .price small { font-size:1rem; color:var(--muted); font-weight:400; }
+  label { display:block; font-weight:600; font-size:.9rem; margin:14px 0 6px; }
+  select, input { width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font:inherit; }
+  .addr { display:flex; gap:8px; } .addr code { flex:1; background:var(--soft); padding:10px; border-radius:8px; font-size:.82rem; word-break:break-all; }
+  button { font:inherit; border:0; border-radius:8px; padding:10px 14px; cursor:pointer; }
+  .primary { width:100%; margin-top:16px; background:var(--teal); color:#fff; font-weight:600; padding:12px; }
+  .primary:disabled { opacity:.6; cursor:wait; }
+  .ghost { background:var(--soft); color:var(--teal); font-weight:600; }
+  .steps { color:var(--muted); font-size:.9rem; padding-left:1.2em; }
+  #msg { margin-top:12px; font-size:.92rem; min-height:1.4em; }
+  #msg.err { color:#b91c1c; } #msg.ok { color:var(--teal); font-weight:600; }
+  .fine { color:var(--muted); font-size:.8rem; margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="cover" src="cover.png" alt="Freelance Finance Tracker dashboard: income, expenses, profit and tax set-aside tiles with a monthly bar chart">
+  <h1>Freelance Finance Tracker</h1>
+  <p class="lead">Know what you earned, what you spent and what to save for taxes, without accounting software.</p>
+
+  <div class="grid">
+    <section>
+      <ul class="features">
+        <li><b>Dashboard:</b> income, expenses, profit and tax set-aside for the year, updated as you type.</li>
+        <li><b>Monthly breakdown:</b> a 12-month table and an income vs. expenses chart.</li>
+        <li><b>Invoice tracker:</b> due dates from your payment terms; overdue invoices turn red.</li>
+        <li><b>Outstanding total:</b> how much clients still owe you.</li>
+        <li><b>Expense categories:</b> 12 editable categories, spend-share breakdown, tax-deductible total.</li>
+        <li><b>Tax set-aside:</b> enter your own rate and see what to put aside each month.</li>
+      </ul>
+      <p>One <code>.xlsx</code> file. No macros, add-ons or subscription. Works in Excel, Google Sheets and LibreOffice.</p>
+    </section>
+
+    <section class="card" aria-labelledby="buy">
+      <div class="price" id="buy">$12 <small>in USDC or USDT</small></div>
+      <ol class="steps">
+        <li>Send at least 12 USDC or USDT to the address below.</li>
+        <li>Paste the transaction hash and press <b>Unlock download</b>.</li>
+      </ol>
+      <label for="chain">Network</label>
+      <select id="chain">
+        <option value="base">Base (USDC, fees ≈ 1¢)</option>
+        <option value="ethereum">Ethereum (USDC or USDT)</option>
+      </select>
+      <label>Send to</label>
+      <div class="addr"><code id="wallet"></code><button class="ghost" id="copy" type="button">Copy</button></div>
+      <label for="tx">Transaction hash</label>
+      <input id="tx" placeholder="0x…" autocomplete="off" spellcheck="false">
+      <button class="primary" id="go" type="button">Unlock download</button>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <p class="fine">Only send USDC or USDT on the network you selected; other tokens or networks can't be recovered. Payments are checked on-chain in your browser. The tax figure in the spreadsheet is an estimate from the rate you enter, not tax advice.</p>
+</main>
+<script src="verify.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $("wallet").textContent = SHOP.wallet;
+  $("copy").onclick = async () => { await navigator.clipboard.writeText(SHOP.wallet); $("copy").textContent = "Copied"; };
+  $("go").onclick = async () => {
+    const msg = $("msg"); msg.className = ""; msg.textContent = "Checking the blockchain…"; $("go").disabled = true;
+    try {
+      const r = await verifyPayment($("tx").value.trim(), $("chain").value);
+      if (!r.ok) { msg.className = "err"; msg.textContent = r.reason; return; }
+      msg.className = "ok"; msg.textContent = `Payment of ${r.amount} ${r.token} on ${r.chain} confirmed. Downloading…`;
+      const a = document.createElement("a");
+      a.href = "files/Freelance-Finance-Tracker.xlsx"; a.download = "Freelance-Finance-Tracker.xlsx";
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {
+      msg.className = "err"; msg.textContent = "Couldn't reach the blockchain. Please try again in a moment.";
+    } finally { $("go").disabled = false; }
+  };
+</script>
+</body>
+</html>
