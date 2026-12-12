@@ -79,6 +79,7 @@
       <label for="chain">Network</label>
       <select id="chain">
         <option value="base">Base (USDC, fees ≈ 1¢)</option>
+        <option value="solana">Solana (USDC or USDT, fees &lt; 1¢)</option>
         <option value="ethereum">Ethereum (USDC or USDT)</option>
       </select>
       <label>Send to</label>
@@ -98,8 +99,10 @@
   const T = "Freelance-Finance-Tracker.xlsx", B = "Monthly-Budget-Planner.xlsx";
   const ITEMS = { tracker: { price: 12, files: [T] }, budget: { price: 9, files: [B] }, bundle: { price: 17, files: [T, B] } };
   $("item").onchange = () => { const p = ITEMS[$("item").value].price; $("price").textContent = "$" + p; $("price2").textContent = p; };
-  $("wallet").textContent = SHOP.wallet;
-  $("copy").onclick = async () => { await navigator.clipboard.writeText(SHOP.wallet); $("copy").textContent = "Copied"; };
+  const addr = () => SHOP.chains[$("chain").value].wallet || SHOP.wallet;
+  const showAddr = () => { $("wallet").textContent = addr(); $("copy").textContent = "Copy"; $("tx").placeholder = $("chain").value === "solana" ? "Transaction signature" : "0x…"; };
+  $("chain").onchange = showAddr; showAddr();
+  $("copy").onclick = async () => { await navigator.clipboard.writeText(addr()); $("copy").textContent = "Copied"; };
   $("go").onclick = async () => {
     const msg = $("msg"); msg.className = ""; msg.textContent = "Checking the blockchain…"; $("go").disabled = true;
     try {
