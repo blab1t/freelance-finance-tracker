@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -78,14 +78,14 @@
       </ol>
       <label for="chain">Network</label>
       <select id="chain">
-        <option value="base">Base (USDC, fees ≈ 1¢)</option>
-        <option value="solana">Solana (USDC or USDT, fees &lt; 1¢)</option>
+        <option value="base">Base (USDC, fees â‰ˆ 1Â¢)</option>
+        <option value="solana">Solana (USDC or USDT, fees &lt; 1Â¢)</option>
         <option value="ethereum">Ethereum (USDC or USDT)</option>
       </select>
       <label>Send to</label>
       <div class="addr"><code id="wallet"></code><button class="ghost" id="copy" type="button">Copy</button></div>
       <label for="tx">Transaction hash</label>
-      <input id="tx" placeholder="0x…" autocomplete="off" spellcheck="false">
+      <input id="tx" placeholder="0xâ€¦" autocomplete="off" spellcheck="false">
       <button class="primary" id="go" type="button">Unlock download</button>
       <div id="msg" role="status" aria-live="polite"></div>
     </section>
@@ -93,23 +93,23 @@
 
   <p class="fine">Only send USDC or USDT on the network you selected; other tokens or networks can't be recovered. Payments are checked on-chain in your browser. The tax figure in the spreadsheet is an estimate from the rate you enter, not tax advice.</p>
 </main>
-<script src="verify.js"></script>
+<script src="verify.js?v=3"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const T = "Freelance-Finance-Tracker.xlsx", B = "Monthly-Budget-Planner.xlsx";
   const ITEMS = { tracker: { price: 12, files: [T] }, budget: { price: 9, files: [B] }, bundle: { price: 17, files: [T, B] } };
   $("item").onchange = () => { const p = ITEMS[$("item").value].price; $("price").textContent = "$" + p; $("price2").textContent = p; };
   const addr = () => SHOP.chains[$("chain").value].wallet || SHOP.wallet;
-  const showAddr = () => { $("wallet").textContent = addr(); $("copy").textContent = "Copy"; $("tx").placeholder = $("chain").value === "solana" ? "Transaction signature" : "0x…"; };
+  const showAddr = () => { $("wallet").textContent = addr(); $("copy").textContent = "Copy"; $("tx").placeholder = $("chain").value === "solana" ? "Transaction signature" : "0xâ€¦"; };
   $("chain").onchange = showAddr; showAddr();
   $("copy").onclick = async () => { await navigator.clipboard.writeText(addr()); $("copy").textContent = "Copied"; };
   $("go").onclick = async () => {
-    const msg = $("msg"); msg.className = ""; msg.textContent = "Checking the blockchain…"; $("go").disabled = true;
+    const msg = $("msg"); msg.className = ""; msg.textContent = "Checking the blockchainâ€¦"; $("go").disabled = true;
     try {
       const it = ITEMS[$("item").value];
       const r = await verifyPayment($("tx").value.trim(), $("chain").value, { ...SHOP, priceUsd: it.price });
       if (!r.ok) { msg.className = "err"; msg.textContent = r.reason; return; }
-      msg.className = "ok"; msg.textContent = `Payment of ${r.amount} ${r.token} on ${r.chain} confirmed. Downloading…`;
+      msg.className = "ok"; msg.textContent = `Payment of ${r.amount} ${r.token} on ${r.chain} confirmed. Downloadingâ€¦`;
       it.files.forEach((f, i) => setTimeout(() => {
         const a = document.createElement("a"); a.href = "files/" + f; a.download = f;
         document.body.appendChild(a); a.click(); a.remove();
