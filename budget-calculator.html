@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50/30/20 Budget Calculator: split your income into needs, wants and savings</title>
+<meta name="description" content="Free 50/30/20 budget calculator. Enter your monthly take-home pay and see how much goes to needs, wants and savings, with your own split if you prefer.">
+<link rel="canonical" href="https://blab1t.github.io/freelance-finance-tracker/budget-calculator.html">
+<meta property="og:title" content="50/30/20 Budget Calculator">
+<meta property="og:description" content="How much should go to needs, wants and savings? Free calculator.">
+<meta property="og:image" content="https://blab1t.github.io/freelance-finance-tracker/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav><a href="./">Spreadsheets</a><a href="calculator.html">Hourly rate</a><a href="tax-set-aside-calculator.html">Tax set-aside</a></nav>
+  <h1>50/30/20 Budget Calculator</h1>
+  <p class="lead">The 50/30/20 rule splits take-home pay into 50% needs, 30% wants and 20% savings. Enter your income, or change the split to fit your life.</p>
+  <div class="card">
+    <div class="grid">
+      <div><label for="inc">Monthly take-home pay ($)</label><input id="inc" type="number" min="0" value="3500"></div>
+      <div><label for="n">Needs (%)</label><input id="n" type="number" min="0" max="100" value="50"></div>
+      <div><label for="w">Wants (%)</label><input id="w" type="number" min="0" max="100" value="30"></div>
+      <div><label for="s">Savings &amp; debt (%)</label><input id="s" type="number" min="0" max="100" value="20"></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div><b id="on">-</b><span>needs: rent, bills, groceries, transport</span></div>
+      <div><b id="ow">-</b><span>wants: eating out, shopping, fun</span></div>
+      <div><b id="os">-</b><span>savings and extra debt payments</span></div>
+    </div>
+    <p id="warn" class="fine" style="color:#b91c1c"></p>
+  </div>
+  <h2>How to use the result</h2>
+  <p>Treat the three numbers as monthly limits. If needs are above 50%, trim wants first rather than savings. Over a year, 20% of $3,500 a month is $8,400 saved.</p>
+  <div class="cta">
+    Turn the split into a real plan: the <a href="./#budget">Monthly Budget Planner</a> spreadsheet tracks 15 categories against your budget, flags overspending in red and shows your savings rate every month.
+  </div>
+  <p class="fine">General budgeting guidance, not financial advice.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => isFinite(n) && n >= 0 ? "$" + Math.round(n).toLocaleString("en-US") : "-";
+  function calc() {
+    const inc = +$("inc").value, n = +$("n").value, w = +$("w").value, s = +$("s").value;
+    $("on").textContent = usd(inc * n / 100);
+    $("ow").textContent = usd(inc * w / 100);
+    $("os").textContent = usd(inc * s / 100);
+    $("warn").textContent = n + w + s === 100 ? "" : `Your split adds up to ${n + w + s}%, not 100%.`;
+  }
+  document.querySelectorAll("input").forEach((i) => i.addEventListener("input", calc));
+  calc();
+</script>
+</body>
+</html>

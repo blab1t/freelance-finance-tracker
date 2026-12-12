@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Much to Set Aside for Taxes: Self-Employed Tax Set-Aside Calculator</title>
+<meta name="description" content="Free calculator for freelancers and the self-employed: how much of each payment to put aside for taxes, per invoice, per month and per year.">
+<link rel="canonical" href="https://blab1t.github.io/freelance-finance-tracker/tax-set-aside-calculator.html">
+<meta property="og:title" content="Self-Employed Tax Set-Aside Calculator">
+<meta property="og:description" content="How much of each payment should you save for taxes? Free calculator.">
+<meta property="og:image" content="https://blab1t.github.io/freelance-finance-tracker/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav><a href="./">Spreadsheets</a><a href="calculator.html">Hourly rate</a><a href="budget-calculator.html">50/30/20 budget</a></nav>
+  <h1>How much should I set aside for taxes?</h1>
+  <p class="lead">For freelancers, contractors and the self-employed. Enter what you expect to earn and spend, plus your combined tax rate, and see what to move into a tax account from every payment.</p>
+  <div class="card">
+    <div class="grid">
+      <div><label for="inc">Expected income this year ($)</label><input id="inc" type="number" min="0" value="70000"></div>
+      <div><label for="exp">Deductible business expenses ($)</label><input id="exp" type="number" min="0" value="8000"></div>
+      <div><label for="rate">Combined tax rate on profit (%)</label><input id="rate" type="number" min="0" max="90" value="30"></div>
+      <div><label for="pay">Size of a typical client payment ($)</label><input id="pay" type="number" min="0" value="2500"></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div><b id="py">-</b><span>to set aside from each payment</span></div>
+      <div><b id="mo">-</b><span>per month</span></div>
+      <div><b id="yr">-</b><span>per year</span></div>
+    </div>
+    <p class="fine" id="pct"></p>
+  </div>
+  <h2>Why set aside a share of each payment?</h2>
+  <p>Employees have tax taken out of every paycheck. When you work for yourself, nobody does that for you, and the bill arrives months later. Moving a fixed share of every client payment into a separate account means the money is there when tax is due.</p>
+  <h2>Which rate should I use?</h2>
+  <p>Use your income tax rate plus any self-employment or social-security contributions where you live. If you are unsure, a higher rate is safer: leftover money is a nice surprise, a shortfall is not. An accountant can give you the exact figure.</p>
+  <div class="cta">
+    Do it automatically: the <a href="./">Freelance Finance Tracker</a> spreadsheet logs every invoice and expense, calculates your tax set-aside each month and flags overdue clients in red.
+  </div>
+  <p class="fine">Estimate using the rate you enter. Not tax advice.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => isFinite(n) && n >= 0 ? "$" + Math.round(n).toLocaleString("en-US") : "-";
+  function calc() {
+    const inc = +$("inc").value, exp = +$("exp").value, rate = Math.min(+$("rate").value, 90) / 100;
+    const tax = Math.max(0, inc - exp) * rate;
+    const share = inc > 0 ? tax / inc : 0;   // share of every gross payment
+    $("yr").textContent = usd(tax);
+    $("mo").textContent = usd(tax / 12);
+    $("py").textContent = usd(+$("pay").value * share);
+    $("pct").textContent = `That is ${(share * 100).toFixed(1)}% of every payment you receive.`;
+  }
+  document.querySelectorAll("input").forEach((i) => i.addEventListener("input", calc));
+  calc();
+</script>
+</body>
+</html>
