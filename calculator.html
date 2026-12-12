@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Hourly Rate Calculator: what to charge after taxes and time off</title>
+<meta name="description" content="Free freelance rate calculator. Enter your target take-home pay, expenses, tax rate and billable hours to get the hourly and day rate you need to charge.">
+<link rel="canonical" href="https://blab1t.github.io/freelance-finance-tracker/calculator.html">
+<meta property="og:title" content="Freelance Hourly Rate Calculator">
+<meta property="og:description" content="What should you charge? Free calculator: take-home goal, expenses, taxes, time off.">
+<meta property="og:image" content="https://blab1t.github.io/freelance-finance-tracker/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; color:#111827; background:#fafafa; }
+  main { max-width:720px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:1.9rem; line-height:1.2; margin:0 0 8px; }
+  .lead { color:#6b7280; margin:0 0 24px; }
+  .card { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:22px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:600px){ .grid{ grid-template-columns:1fr; } }
+  label { display:block; font-weight:600; font-size:.9rem; margin-bottom:6px; }
+  input { width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font:inherit; }
+  .out { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:20px; }
+  .out div { background:#e6f4f1; border-radius:10px; padding:14px; }
+  .out b { display:block; font-size:1.5rem; color:#0f766e; }
+  .out span { font-size:.85rem; color:#374151; }
+  .cta { margin-top:28px; padding:18px; border-radius:12px; background:#0f766e; color:#fff; }
+  .cta a { color:#fff; font-weight:700; }
+  .fine { color:#6b7280; font-size:.8rem; margin-top:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Freelance Hourly Rate Calculator</h1>
+  <p class="lead">Work out what you need to charge to hit your take-home goal after expenses, taxes and time off.</p>
+  <div class="card">
+    <div class="grid">
+      <div><label for="net">Take-home pay you want per year ($)</label><input id="net" type="number" min="0" value="60000"></div>
+      <div><label for="exp">Business expenses per year ($)</label><input id="exp" type="number" min="0" value="6000"></div>
+      <div><label for="tax">Tax rate on profit (%)</label><input id="tax" type="number" min="0" max="90" value="30"></div>
+      <div><label for="weeks">Weeks off per year (holidays, sick)</label><input id="weeks" type="number" min="0" max="51" value="6"></div>
+      <div><label for="hours">Billable hours per working week</label><input id="hours" type="number" min="1" max="80" value="25"></div>
+      <div><label for="day">Hours in a day rate</label><input id="day" type="number" min="1" max="24" value="8"></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div><b id="hr">-</b><span>hourly rate</span></div>
+      <div><b id="dr">-</b><span>day rate</span></div>
+      <div><b id="rev">-</b><span>yearly revenue needed</span></div>
+    </div>
+  </div>
+  <div class="cta">
+    Got your rate? Now track it: the <a href="./">Freelance Finance Tracker</a> logs invoices and expenses, flags overdue clients and tells you how much to set aside for taxes every month.
+  </div>
+  <p class="fine">Estimates only, using the tax rate you enter. Not tax advice.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => isFinite(n) && n > 0 ? "$" + Math.round(n).toLocaleString("en-US") : "-";
+  function calc() {
+    const net = +$("net").value, exp = +$("exp").value, tax = Math.min(+$("tax").value, 90) / 100;
+    const hours = (52 - +$("weeks").value) * +$("hours").value;
+    const revenue = net / (1 - tax) + exp;   // profit after tax = net
+    const hourly = revenue / hours;
+    $("hr").textContent = usd(hourly);
+    $("dr").textContent = usd(hourly * +$("day").value);
+    $("rev").textContent = usd(revenue);
+  }
+  document.querySelectorAll("input").forEach((i) => i.addEventListener("input", calc));
+  calc();
+</script>
+</body>
+</html>

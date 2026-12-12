@@ -54,12 +54,26 @@
         <li><b>Tax set-aside:</b> enter your own rate and see what to put aside each month.</li>
       </ul>
       <p>One <code>.xlsx</code> file. No macros, add-ons or subscription. Works in Excel, Google Sheets and LibreOffice.</p>
+      <h2 id="budget">Also: Monthly Budget Planner ($9)</h2>
+      <ul class="features">
+        <li><b>Budget vs. actual</b> for 15 editable categories, with overspending in red.</li>
+        <li><b>Pick any month:</b> income, spending, what's left and your savings rate.</li>
+        <li><b>Transactions log</b> with dropdowns and a budget vs. spent chart.</li>
+      </ul>
+      <p>Get both in the <b>bundle for $17</b> (save $4).</p>
+      <p>Free tool: <a href="calculator.html">freelance hourly rate calculator</a>.</p>
     </section>
 
     <section class="card" aria-labelledby="buy">
-      <div class="price" id="buy">$12 <small>in USDC or USDT</small></div>
+      <label for="item" style="margin-top:0">Product</label>
+      <select id="item">
+        <option value="tracker">Freelance Finance Tracker</option>
+        <option value="budget">Monthly Budget Planner</option>
+        <option value="bundle">Bundle: both spreadsheets</option>
+      </select>
+      <div class="price" id="buy"><span id="price">$12</span> <small>in USDC or USDT</small></div>
       <ol class="steps">
-        <li>Send at least 12 USDC or USDT to the address below.</li>
+        <li>Send at least <span id="price2">12</span> USDC or USDT to the address below.</li>
         <li>Paste the transaction hash and press <b>Unlock download</b>.</li>
       </ol>
       <label for="chain">Network</label>
@@ -81,17 +95,22 @@
 <script src="verify.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
+  const T = "Freelance-Finance-Tracker.xlsx", B = "Monthly-Budget-Planner.xlsx";
+  const ITEMS = { tracker: { price: 12, files: [T] }, budget: { price: 9, files: [B] }, bundle: { price: 17, files: [T, B] } };
+  $("item").onchange = () => { const p = ITEMS[$("item").value].price; $("price").textContent = "$" + p; $("price2").textContent = p; };
   $("wallet").textContent = SHOP.wallet;
   $("copy").onclick = async () => { await navigator.clipboard.writeText(SHOP.wallet); $("copy").textContent = "Copied"; };
   $("go").onclick = async () => {
     const msg = $("msg"); msg.className = ""; msg.textContent = "Checking the blockchain…"; $("go").disabled = true;
     try {
-      const r = await verifyPayment($("tx").value.trim(), $("chain").value);
+      const it = ITEMS[$("item").value];
+      const r = await verifyPayment($("tx").value.trim(), $("chain").value, { ...SHOP, priceUsd: it.price });
       if (!r.ok) { msg.className = "err"; msg.textContent = r.reason; return; }
       msg.className = "ok"; msg.textContent = `Payment of ${r.amount} ${r.token} on ${r.chain} confirmed. Downloading…`;
-      const a = document.createElement("a");
-      a.href = "files/Freelance-Finance-Tracker.xlsx"; a.download = "Freelance-Finance-Tracker.xlsx";
-      document.body.appendChild(a); a.click(); a.remove();
+      it.files.forEach((f, i) => setTimeout(() => {
+        const a = document.createElement("a"); a.href = "files/" + f; a.download = f;
+        document.body.appendChild(a); a.click(); a.remove();
+      }, i * 800));
     } catch (e) {
       msg.className = "err"; msg.textContent = "Couldn't reach the blockchain. Please try again in a moment.";
     } finally { $("go").disabled = false; }
